@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Two Tracks — Body & Mind Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1F2421;
+    --paper: #F2EFE9;
+    --paper-dim: #E7E2D8;
+    --chalk: #E8C547;
+    --teal: #5C8A8A;
+    --red: #C1666B;
+    --line: rgba(31,36,33,0.12);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    padding: 20px 16px 60px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .display { font-family: 'Oswald', sans-serif; }
+
+  /* HEADER */
+  header {
+    padding: 18px 0 22px;
+    border-bottom: 1px solid rgba(242,239,233,0.15);
+    margin-bottom: 22px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--chalk);
+    margin-bottom: 6px;
+  }
+
+  h1.display {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+
+  .date-line {
+    margin-top: 8px;
+    font-size: 12px;
+    color: rgba(242,239,233,0.55);
+  }
+
+  /* THE BRAID — signature streak ledger */
+  .braid {
+    position: relative;
+    margin: 0 0 28px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius);
+    padding: 18px 16px 16px;
+    overflow: hidden;
+  }
+
+  .braid-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(31,36,33,0.45);
+    margin-bottom: 14px;
+  }
+
+  .braid-rows { display: flex; flex-direction: column; gap: 10px; }
+
+  .braid-row { display: flex; align-items: center; gap: 10px; }
+
+  .braid-label {
+    width: 64px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+  }
+
+  .braid-label.body-l { color: var(--red); }
+  .braid-label.mind-l { color: var(--teal); }
+
+  .braid-track {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+
+  .braid-cell {
+    flex: 1;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--paper-dim);
+    transition: background 0.2s ease, transform 0.15s ease;
+    cursor: pointer;
+    border: none;
+    position: relative;
+  }
+
+  .braid-cell.today { box-shadow: 0 0 0 2px var(--ink) inset; }
+
+  .braid-cell.body-on { background: var(--red); }
+  .braid-cell.mind-on { background: var(--teal); }
+
+  .braid-cell:active { transform: scale(0.93); }
+
+  .braid-foot {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: rgba(31,36,33,0.4);
+    letter-spacing: 0.06em;
+  }
+
+  .streak-numbers {
+    display: flex;
+    gap: 18px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(31,36,33,0.15);
+  }
+
+  .streak-stat .num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .streak-stat.body-s .num { color: var(--red); }
+  .streak-stat.mind-s .num { color: var(--teal); }
+
+  .streak-stat .lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(31,36,33,0.45);
+    margin-top: 2px;
+  }
+
+  /* SECTIONS */
+  section { margin-bottom: 26px; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .section-title.body-c { border-left: 4px solid var(--red); padding-left: 10px; }
+  .section-title.mind-c { border-left: 4px solid var(--teal); padding-left: 10px; }
+
+  .section-sub { font-size: 11px; color: rgba(242,239,233,0.45); }
+
+  /* WEIGHT LOG */
+  .weight-box {
+    background: rgba(242,239,233,0.06);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .weight-row { display: flex; gap: 10px; margin-bottom: 12px; }
+
+  .weight-row input {
+    flex: 1;
+    background: var(--ink);
+    border: 1px solid rgba(242,239,233,0.2);
+    border-radius: 8px;
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    padding: 10px 12px;
+  }
+
+  .weight-row input:focus { outline: 2px solid var(--chalk); }
+
+  .weight-row button, .log-btn {
+    background: var(--chalk);
+    color: var(--ink);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 10px 16px;
+    cursor: pointer;
+  }
+
+  .weight-row button:active, .log-btn:active { transform: scale(0.97); }
+
+  .weight-summary {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(242,239,233,0.6);
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+  }
+
+  .weight-summary .v { color: var(--chalk); font-weight: 700; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(242,239,233,0.06);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .check-item.done { background: rgba(232,197,71,0.1); border-color: rgba(232,197,71,0.4); }
+
+  .check-box {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    border: 2px solid rgba(242,239,233,0.3);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+
+  .check-item.done .check-box {
+    background: var(--chalk);
+    border-color: var(--chalk);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .check-text { font-size: 13.5px; flex: 1; }
+  .check-time { font-size: 11px; color: rgba(242,239,233,0.4); }
+  .check-item.done .check-text { text-decoration: line-through; opacity: 0.55; }
+
+  /* DIET PLAN */
+  .diet-grid { display: flex; flex-direction: column; gap: 10px; }
+
+  .meal-card {
+    background: rgba(242,239,233,0.06);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .meal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .meal-name {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .meal-kcal { font-size: 11px; color: var(--chalk); font-weight: 700; }
+  .meal-desc { font-size: 12.5px; line-height: 1.5; color: rgba(242,239,233,0.7); }
+
+  .diet-note {
+    margin-top: 12px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: rgba(242,239,233,0.5);
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+  }
+
+  /* STUDY GOAL */
+  .goal-card {
+    background: rgba(92,138,138,0.1);
+    border: 1px solid rgba(92,138,138,0.35);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .goal-card .goal-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+
+  .goal-card .goal-sub {
+    font-size: 11px;
+    color: rgba(242,239,233,0.5);
+    margin-bottom: 14px;
+  }
+
+  .skill-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .skill-item {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(242,239,233,0.08);
+  }
+
+  .skill-item:last-child { border-bottom: none; }
+
+  .skill-status {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--teal);
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    font-size: 10.5px;
+    color: rgba(242,239,233,0.3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-top: 8px;
+  }
+
+  .reset-link {
+    color: rgba(242,239,233,0.4);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 10.5px;
+    margin-top: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Daily Ledger</div>
+  <h1 class="display">Body & Mind</h1>
+  <div class="date-line" id="todayLine">—</div>
+</header>
+
+<!-- SIGNATURE BRAID -->
+<div class="braid">
+  <div class="braid-title">14-Day Streak</div>
+  <div class="braid-rows">
+    <div class="braid-row">
+      <div class="braid-label body-l">Body</div>
+      <div class="braid-track" id="bodyTrack"></div>
+    </div>
+    <div class="braid-row">
+      <div class="braid-label mind-l">Mind</div>
+      <div class="braid-track" id="mindTrack"></div>
+    </div>
+  </div>
+  <div class="braid-foot"><span>14 days ago</span><span>today</span></div>
+  <div class="streak-numbers">
+    <div class="streak-stat body-s">
+      <div class="num" id="bodyStreak">0</div>
+      <div class="lbl">Body streak</div>
+    </div>
+    <div class="streak-stat mind-s">
+      <div class="num" id="mindStreak">0</div>
+      <div class="lbl">Mind streak</div>
+    </div>
+  </div>
+</div>
+
+<!-- WEIGHT -->
+<section>
+  <div class="section-head">
+    <div class="section-title body-c">Weight Log</div>
+    <div class="section-sub">kg</div>
+  </div>
+  <div class="weight-box">
+    <div class="weight-row">
+      <input type="number" id="weightInput" placeholder="Today's weight" step="0.1" inputmode="decimal">
+      <button onclick="logWeight()">Log</button>
+    </div>
+    <div class="weight-summary">
+      <span>Start: <span class="v" id="startWeight">—</span></span>
+      <span>Latest: <span class="v" id="latestWeight">—</span></span>
+      <span>Change: <span class="v" id="weightChange">—</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- TODAY'S ROUTINE -->
+<section>
+  <div class="section-head">
+    <div class="section-title body-c">Today's Routine</div>
+    <div class="section-sub" id="completedCount">0/9</div>
+  </div>
+  <div class="checklist" id="routineList"></div>
+</section>
+
+<!-- DIET PLAN -->
+<section>
+  <div class="section-head">
+    <div class="section-title body-c">Diet Plan</div>
+    <div class="section-sub">~1500–1700 kcal/day</div>
+  </div>
+  <div class="diet-grid">
+    <div class="meal-card">
+      <div class="meal-head"><span class="meal-name">Breakfast</span><span class="meal-kcal">~350 kcal</span></div>
+      <div class="meal-desc">3 egg whites + 1 whole egg omelette with vegetables, 1 slice whole grain toast, black coffee or green tea. (Veg swap: 150g paneer/tofu scramble)</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-head"><span class="meal-name">Mid-Morning</span><span class="meal-kcal">~120 kcal</span></div>
+      <div class="meal-desc">1 fruit (apple/orange/papaya) + a handful of almonds (6-8).</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-head"><span class="meal-name">Lunch</span><span class="meal-kcal">~450 kcal</span></div>
+      <div class="meal-desc">1 cup brown rice or 2 chapatis, 150g grilled chicken/fish OR 150g dal/legumes, large bowl of salad, 1 cup curd.</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-head"><span class="meal-name">Evening</span><span class="meal-kcal">~100 kcal</span></div>
+      <div class="meal-desc">Green tea + roasted chana or makhana (1 small bowl).</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-head"><span class="meal-name">Dinner</span><span class="meal-kcal">~400 kcal</span></div>
+      <div class="meal-desc">Grilled fish/chicken/tofu/paneer (150g) with sautéed vegetables, OR a big bowl of vegetable soup with 1 chapati. Eat 2-3 hrs before bed.</div>
+    </div>
+  </div>
+  <div class="diet-note">
+    Drink 3-3.5L water daily. Avoid sugary drinks, fried snacks, and late-night eating. This creates roughly a 500 kcal daily deficit — aim for ~0.5kg loss per week. Adjust portions based on hunger and progress; consult a doctor or dietitian before starting if you have any health conditions.
+  </div>
+</section>
+
+<!-- DATA ANALYST GOAL -->
+<section>
+  <div class="section-head">
+    <div class="section-title mind-c">Career Track</div>
+    <div class="section-sub">Data Analyst</div>
+  </div>
+  <div class="goal-card">
+    <div class="goal-title">Become a Data Analyst</div>
+    <div class="goal-sub">1-2 hrs daily study, ~6-9 month roadmap</div>
+    <div class="skill-list">
+      <div class="skill-item"><span>Excel & Spreadsheets</span><span class="skill-status">Phase 1</span></div>
+      <div class="skill-item"><span>SQL fundamentals</span><span class="skill-status">Phase 1</span></div>
+      <div class="skill-item"><span>Statistics basics</span><span class="skill-status">Phase 2</span></div>
+      <div class="skill-item"><span>Python (pandas, numpy)</span><span class="skill-status">Phase 2</span></div>
+      <div class="skill-item"><span>Data visualization (Power BI/Tableau)</span><span class="skill-status">Phase 3</span></div>
+      <div class="skill-item"><span>Portfolio projects</span><span class="skill-status">Phase 3</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Streaks & weight save automatically on this device
+  <div><button class="reset-link" onclick="resetData()">Reset all data</button></div>
+</footer>
+
+<script>
+  const STORAGE_KEY = 'twoTracksData_v1';
+  const DAYS = 14;
+  const routineItems = [
+    { id: 'wake', text: 'Wake up + hydrate', time: '6:00 AM' },
+    { id: 'workout', text: 'Workout (30 min)', time: '6:15 AM' },
+    { id: 'breakfast', text: 'Breakfast', time: '8:00 AM' },
+    { id: 'water1', text: 'Water check-in', time: '10:30 AM' },
+    { id: 'lunch', text: 'Lunch', time: '1:00 PM' },
+    { id: 'water2', text: 'Water check-in', time: '3:30 PM' },
+    { id: 'dinner', text: 'Dinner (light)', time: '7:00 PM' },
+    { id: 'study', text: 'Data Analyst study session', time: '8:30 PM' },
+    { id: 'windDown', text: 'Wind down / sleep prep', time: '10:30 PM' }
+  ];
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return { routine: {}, body: {}, mind: {}, weights: [] };
+  }
+
+  function saveData(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+  }
+
+  let data = loadData();
+  const tKey = todayKey();
+  if (!data.routine[tKey]) data.routine[tKey] = {};
+
+  // Header date
+  document.getElementById('todayLine').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+  // --- ROUTINE CHECKLIST ---
+  const routineList = document.getElementById('routineList');
+  function renderRoutine() {
+    routineList.innerHTML = '';
+    let doneCount = 0;
+    routineItems.forEach(item => {
+      const isDone = !!data.routine[tKey][item.id];
+      if (isDone) doneCount++;
+      const el = document.createElement('div');
+      el.className = 'check-item' + (isDone ? ' done' : '');
+      el.innerHTML = `<div class="check-box">${isDone ? '✓' : ''}</div>
+        <div class="check-text">${item.text}</div>
+        <div class="check-time">${item.time}</div>`;
+      el.onclick = () => {
+        data.routine[tKey][item.id] = !data.routine[tKey][item.id];
+        saveData(data);
+        renderRoutine();
+        updateBraidToday();
+      };
+      routineList.appendChild(el);
+    });
+    document.getElementById('completedCount').textContent = `${doneCount}/${routineItems.length}`;
+  }
+
+  // --- BRAID (Body / Mind streaks) ---
+  function dateKeyOffset(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() - offset);
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  function isBodyDone(key) {
+    const r = data.routine[key];
+    if (!r) return false;
+    return !!(r.workout); // body track = workout logged
+  }
+  function isMindDone(key) {
+    const r = data.routine[key];
+    if (!r) return false;
+    return !!(r.study); // mind track = study session logged
+  }
+
+  function renderBraid() {
+    const bodyTrack = document.getElementById('bodyTrack');
+    const mindTrack = document.getElementById('mindTrack');
+    bodyTrack.innerHTML = '';
+    mindTrack.innerHTML = '';
+    for (let i = DAYS - 1; i >= 0; i--) {
+      const key = dateKeyOffset(i);
+      const isToday = i === 0;
+
+      const bCell = document.createElement('button');
+      bCell.className = 'braid-cell' + (isBodyDone(key) ? ' body-on' : '') + (isToday ? ' today' : '');
+      bCell.title = key;
+      if (isToday) {
+        bCell.onclick = () => {
+          data.routine[key].workout = !data.routine[key].workout;
+          saveData(data);
+          renderRoutine();
+          renderBraid();
+        };
+      }
+      bodyTrack.appendChild(bCell);
+
+      const mCell = document.createElement('button');
+      mCell.className = 'braid-cell' + (isMindDone(key) ? ' mind-on' : '') + (isToday ? ' today' : '');
+      mCell.title = key;
+      if (isToday) {
+        mCell.onclick = () => {
+          data.routine[key].study = !data.routine[key].study;
+          saveData(data);
+          renderRoutine();
+          renderBraid();
+        };
+      }
+      mindTrack.appendChild(mCell);
+    }
+    computeStreaks();
+  }
+
+  function updateBraidToday() {
+    renderBraid();
+  }
+
+  function computeStreaks() {
+    let bodyStreak = 0, mindStreak = 0;
+    for (let i = 0; i < 60; i++) {
+      const key = dateKeyOffset(i);
+      if (isBodyDone(key)) bodyStreak++; else break;
+    }
+    for (let i = 0; i < 60; i++) {
+      const key = dateKeyOffset(i);
+      if (isMindDone(key)) mindStreak++; else break;
+    }
+    document.getElementById('bodyStreak').textContent = bodyStreak;
+    document.getElementById('mindStreak').textContent = mindStreak;
+  }
+
+  // --- WEIGHT LOG ---
+  function renderWeight() {
+    const w = data.weights;
+    if (w.length === 0) {
+      document.getElementById('startWeight').textContent = '—';
+      document.getElementById('latestWeight').textContent = '—';
+      document.getElementById('weightChange').textContent = '—';
+      return;
+    }
+    const start = w[0].value;
+    const latest = w[w.length - 1].value;
+    const change = latest - start;
+    document.getElementById('startWeight').textContent = start + ' kg';
+    document.getElementById('latestWeight').textContent = latest + ' kg';
+    document.getElementById('weightChange').textContent = (change > 0 ? '+' : '') + change.toFixed(1) + ' kg';
+  }
+
+  function logWeight() {
+    const input = document.getElementById('weightInput');
+    const val = parseFloat(input.value);
+    if (isNaN(val) || val <= 0) return;
+    const existingIdx = data.weights.findIndex(e => e.date === tKey);
+    if (existingIdx >= 0) {
+      data.weights[existingIdx].value = val;
+    } else {
+      data.weights.push({ date: tKey, value: val });
+    }
+    saveData(data);
+    input.value = '';
+    renderWeight();
+  }
+
+  function resetData() {
+    if (confirm('Clear all saved progress on this device?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      data = loadData();
+      data.routine[tKey] = {};
+      renderRoutine();
+      renderBraid();
+      renderWeight();
+    }
+  }
+
+  renderRoutine();
+  renderBraid();
+  renderWeight();
+</script>
+
+</body>
+</html>
